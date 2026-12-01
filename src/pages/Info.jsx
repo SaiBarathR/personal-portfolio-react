@@ -23,7 +23,7 @@ export default function Info() {
                 </div>
                 <div className={"xl:fixed bottom-14 " + (monospace ? "xl:left-[76%]" : "xl:left-[79%]")}>
                     <ul>
-                        <li><span className="font-normal ">Awwwards Star Performer Award<br /></span><span>Q3 FY23 - Ozonetel Communications</span></li>
+                        <li><span className="font-normal ">Star Performer Award<br /></span><span>Q3 FY23 - Ozonetel Communications</span></li>
                     </ul>
                 </div>
             </div>
