@@ -18,6 +18,7 @@ export default function Info() {
                         <li><a className="text-btn " href="https://linkedin.com/in/saibarathr" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
                         <li><a className="text-btn " href="https://www.npmjs.com/~saibarath" target="_blank" rel="noopener noreferrer">NPM ↗</a></li>
                         <li><a className="text-btn " href="https://saibarath.space" target="_blank" rel="noopener noreferrer">Homelab ↗</a></li>
+                        <li><a className="text-btn " href="/SaiBarathR_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
 
                     </ul>
                 </div>
