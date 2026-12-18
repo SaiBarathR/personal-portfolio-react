@@ -35,6 +35,26 @@ const netlifyFunctionsDev = () => ({
   },
 })
 
+// One year, immutable, for each file this build puts under /assets, listed by
+// name in build/_headers. A "/assets/*" rule in netlify.toml would also cover
+// the 404 for a name that doesn't exist, and a browser would keep that 404 for
+// a year: after a rollback, the file it stands for can be back.
+const immutableAssetHeaders = () => ({
+  name: 'immutable-asset-headers',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const rules = Object.keys(bundle)
+      .filter((file) => file.startsWith('assets/'))
+      .sort()
+      .map((file) => `/${file}\n  Cache-Control: public, max-age=31536000, immutable`)
+    this.emitFile({
+      type: 'asset',
+      fileName: '_headers',
+      source: `# Written by vite.config.js (immutableAssetHeaders); do not edit.\n${rules.join('\n')}\n`,
+    })
+  },
+})
+
 // Long-lived vendor chunks. They only change when a dependency does, so a
 // returning visitor re-downloads just the app code. `react` is the only one
 // loaded before first paint; `motion` is Activity's.
@@ -49,7 +69,7 @@ const vendorChunk = (id) => {
 }
 
 export default defineConfig({
-  plugins: [react(), netlifyFunctionsDev()],
+  plugins: [react(), netlifyFunctionsDev(), immutableAssetHeaders()],
   server: {
     host: true,
     strictPort: 3000,

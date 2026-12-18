@@ -25,8 +25,10 @@ name or link.
 
 ## Caching
 
-- `/assets/*` (hashed by Vite) is cached for a year as `immutable`
-  (`netlify.toml`). Live media (`/live/<project>/*`) and background videos
+- Every hashed file under `/assets` is cached for a year as `immutable`,
+  through a `_headers` file the build writes with each file's name
+  (`vite.config.js`). Not an `/assets/*` rule: that would also cache the 404 for
+  a missing name for a year. Live media (`/live/<project>/*`) and background videos
   (`/backgrounds/*`) keep their names across releases, so they get a day plus a
   week of stale-while-revalidate. Not `/live/*`: Netlify matches that against
   the `/live` page itself.
