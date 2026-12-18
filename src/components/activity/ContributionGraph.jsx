@@ -14,7 +14,15 @@ const readoutDate = (isoDate) => {
     });
 };
 
-export default function ContributionGraph({ calendar, loading }) {
+// Columns in GitHub's calendar for a whole year: weeks run Sunday to
+// Saturday, so Jan 1's weekday decides how many partial weeks there are.
+const weekColumns = (year) => {
+    const jan1 = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+    const days = new Date(Date.UTC(year + 1, 0, 1)) - new Date(Date.UTC(year, 0, 1));
+    return Math.ceil((jan1 + days / 86400000) / 7);
+};
+
+export default function ContributionGraph({ calendar, loading, year }) {
     const [hover, setHover] = useState(null);
 
     const peak = useMemo(() => {
@@ -130,9 +138,49 @@ export default function ContributionGraph({ calendar, loading }) {
     }, [calendar, peak]);
 
     if (loading || !calendar) {
+        // Same boxes as the loaded graph, hidden, so the page below doesn't
+        // move when the data arrives. Every column is built because the
+        // browser rounds column widths unevenly and the widest sets the height.
         return (
-            <div className="w-full h-32 opacity-30">
-                <div className="activity-skeleton h-full w-full border border-current/20" />
+            <div className="w-full" aria-hidden="true">
+                <div className="flex justify-end mb-3 min-h-[1.25rem]">
+                    <p className="invisible font-NeueMontrealMono text-[11px] tracking-wide tabular-nums shrink-0">
+                        hover a day
+                    </p>
+                </div>
+                <div className="overflow-hidden">
+                    <div className="min-w-[680px] flex gap-3">
+                        <div className="w-7 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                            <div className="h-4 mb-2" />
+                            <div className="relative">
+                                <div
+                                    className="grid invisible"
+                                    style={{
+                                        gridTemplateColumns: `repeat(${weekColumns(year)}, minmax(0, 1fr))`,
+                                        gap: "3px",
+                                    }}
+                                >
+                                    {Array.from({ length: weekColumns(year) }, (_, weekIndex) => (
+                                        <div key={weekIndex} className="grid grid-rows-7 gap-[3px]">
+                                            {Array.from({ length: 7 }, (_, dayIndex) => (
+                                                <span key={dayIndex} className="aspect-square" />
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="absolute inset-0 opacity-30">
+                                    <div className="activity-skeleton h-full w-full border border-current/20" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="invisible mt-3 flex items-center justify-end gap-1.5 text-[10px] uppercase tracking-[0.16em]">
+                    <span>Quiet</span>
+                    <span className="w-2.5 h-2.5" />
+                    <span>Loud</span>
+                </div>
             </div>
         );
     }
