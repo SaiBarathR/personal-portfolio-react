@@ -25,31 +25,12 @@ export default function ContributionGraph({ calendar, loading }) {
         return top;
     }, [calendar]);
 
-    if (loading || !calendar) {
+    // The grid depends only on the calendar and the peak, and setHover never
+    // changes, so hovering a cell re-renders the read-out line, not every cell.
+    const grid = useMemo(() => {
+        if (!calendar) return null;
+        const { weeks, monthLabels } = calendar;
         return (
-            <div className="w-full h-32 opacity-30">
-                <div className="activity-skeleton h-full w-full border border-current/20" />
-            </div>
-        );
-    }
-
-    const { weeks, monthLabels } = calendar;
-
-    return (
-        <div className="w-full">
-            <div className="flex justify-end mb-3 min-h-[1.25rem]">
-                <p
-                    aria-live="polite"
-                    className="font-NeueMontrealMono text-[11px] tracking-wide opacity-60 tabular-nums shrink-0"
-                >
-                    {hover
-                        ? `${hover.count} contribution${hover.count === 1 ? "" : "s"} · ${readoutDate(hover.date)}`
-                        : peak && peak.count > 0
-                          ? `peak ${peak.count} · ${readoutDate(peak.date)}`
-                          : "hover a day"}
-                </p>
-            </div>
-
             <div className="overflow-x-auto scrollbar-hide">
                 <div className="min-w-[680px] flex gap-3">
                     <div className="w-7 shrink-0 flex flex-col">
@@ -145,6 +126,33 @@ export default function ContributionGraph({ calendar, loading }) {
                     </div>
                 </div>
             </div>
+        );
+    }, [calendar, peak]);
+
+    if (loading || !calendar) {
+        return (
+            <div className="w-full h-32 opacity-30">
+                <div className="activity-skeleton h-full w-full border border-current/20" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="w-full">
+            <div className="flex justify-end mb-3 min-h-[1.25rem]">
+                <p
+                    aria-live="polite"
+                    className="font-NeueMontrealMono text-[11px] tracking-wide opacity-60 tabular-nums shrink-0"
+                >
+                    {hover
+                        ? `${hover.count} contribution${hover.count === 1 ? "" : "s"} · ${readoutDate(hover.date)}`
+                        : peak && peak.count > 0
+                          ? `peak ${peak.count} · ${readoutDate(peak.date)}`
+                          : "hover a day"}
+                </p>
+            </div>
+
+            {grid}
 
             <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] uppercase tracking-[0.16em] opacity-45">
                 <span>Quiet</span>
