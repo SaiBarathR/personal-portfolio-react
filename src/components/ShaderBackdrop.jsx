@@ -1,13 +1,13 @@
 import { Component, Suspense, lazy, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { ModeContext } from '../context/ModeContext'
 import { staticBackdrops } from '../utils/constants'
+import { backgrounds } from './backgrounds/registry'
 
 // The site's background slot. It paints a static backdrop at once and loads
-// the animated background, which lives in ONE module, after first paint.
-// To change the background, change what that module renders; nothing in this
-// file depends on it.
+// the animated background the visitor picked (backgrounds/registry.js) after
+// first paint. Nothing in this file depends on which one it is.
 //
-// The module's default export is `function XBackground({ theme, grain, onReady })`:
+// Each background module's default export is `function XBackground({ theme, grain, onReady })`:
 //   theme    'dark' | 'light'
 //   grain    boolean
 //   onReady  optional; call it once the first frame is drawn. The backdrop then
@@ -17,11 +17,12 @@ import { staticBackdrops } from '../utils/constants'
 // It renders something that fills its parent (absolute inset-0) and manages its
 // own WebGL. If it throws, or its WebGL context is lost, the static layer shows
 // (until the context is restored).
-const loadBackground = () => import('./ShaderUiProvider')
-
+//
 // main.jsx reloads the page when a chunk is missing after a deploy and swallows
 // the error, so the import resolves to undefined: keep suspending until then.
-const Background = lazy(() => loadBackground().then((module) => module ?? new Promise(() => {})))
+const lazyBackgrounds = {}
+const getBackground = (key) =>
+    (lazyBackgrounds[key] ||= lazy(() => backgrounds[key].load().then((module) => module ?? new Promise(() => {}))))
 
 const FADE_MS = 500
 const READY_FALLBACK_MS = 1000
@@ -77,8 +78,33 @@ function Mounted({ onMount }) {
 }
 
 export default function ShaderBackdrop({ onSettled }) {
-    const { theme, grain } = useContext(ModeContext)
+    const { theme, grain, background } = useContext(ModeContext)
     const idle = useIdle()
+
+    // Page prefetch waits for the first background only, once per page load.
+    const settledCalled = useRef(false)
+    const handleSettled = useCallback(() => {
+        if (settledCalled.current) return
+        settledCalled.current = true
+        onSettled?.()
+    }, [onSettled])
+
+    // Keyed: picking another background starts its slot afresh (static layer,
+    // load, fade in).
+    return (
+        <BackgroundSlot
+            key={background}
+            background={background}
+            theme={theme}
+            grain={grain}
+            idle={idle}
+            onSettled={handleSettled}
+        />
+    )
+}
+
+function BackgroundSlot({ background, theme, grain, idle, onSettled }) {
+    const Background = getBackground(background)
     const boxRef = useRef(null)
     const readyCalled = useRef(false)
 
@@ -148,11 +174,8 @@ export default function ShaderBackdrop({ onSettled }) {
     // Tell the app once the background has come up or given up, so it can
     // start lower-priority work (page prefetch).
     const settled = confirmed || timedOut || failed
-    const settledCalled = useRef(false)
     useEffect(() => {
-        if (!settled || settledCalled.current) return
-        settledCalled.current = true
-        onSettled?.()
+        if (settled) onSettled()
     }, [settled, onSettled])
 
     // Once faded in, the wrapper has no inline style and the static layer is
@@ -176,7 +199,7 @@ export default function ShaderBackdrop({ onSettled }) {
                 {showStatic && (
                     <div
                         className='absolute inset-0'
-                        style={{ background: staticBackdrops[theme][grain ? 'grain' : 'noGrain'] }}
+                        style={{ background: staticBackdrops[background][theme][grain ? 'grain' : 'noGrain'] }}
                     />
                 )}
                 {idle && (

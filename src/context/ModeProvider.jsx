@@ -1,6 +1,7 @@
 import { useReducer, useEffect } from 'react';
 import { ModeContext } from './ModeContext';
 import { modeReducer } from '../reducers/modeReducer';
+import { readBackgroundKey, saveBackgroundKey } from '../components/backgrounds/registry';
 
 // Storage can be unavailable (blocked cookies, some private modes); the site
 // still works, it just doesn't remember.
@@ -34,6 +35,7 @@ function initialState() {
         themePicked: picked,
         grain: grain !== null ? grain === 'true' : true,
         monospace: read('monospace') === 'true',
+        background: readBackgroundKey(),
     };
 }
 
@@ -59,6 +61,10 @@ export function ModeProvider({ children }) {
     useEffect(() => {
         write('monospace', state.monospace);
     }, [state.monospace]);
+
+    useEffect(() => {
+        saveBackgroundKey(state.background);
+    }, [state.background]);
 
     return (
         <ModeContext.Provider value={{ ...state, dispatch }}>

@@ -37,16 +37,12 @@ const netlifyFunctionsDev = () => ({
 
 // Long-lived vendor chunks. They only change when a dependency does, so a
 // returning visitor re-downloads just the app code. `react` is the only one
-// loaded before first paint; `three` and `r3f` are the deferred shader, and
-// `motion` is Activity's.
+// loaded before first paint; `motion` is Activity's.
 const vendorChunk = (id) => {
-  // Rollup's shared helpers must sit in the always-loaded chunk. Left alone it
-  // may put getDefaultExportFromCjs in `r3f`; `react` then imports `r3f` and
-  // three.js is back in the initial load.
+  // Rollup's shared helpers must sit in the always-loaded chunk, or `react`
+  // ends up importing whichever lazy chunk they landed in.
   if (/commonjsHelpers|vite\/preload-helper|vite\/modulepreload-polyfill/.test(id)) return 'react'
   if (!id.includes('/node_modules/')) return undefined
-  if (/\/node_modules\/three\//.test(id)) return 'three'
-  if (/\/node_modules\/(@react-three|react-reconciler|shadergradient|camera-controls|zustand|its-fine|suspend-react|react-use-measure|debounce|use-sync-external-store)\//.test(id)) return 'r3f'
   if (/\/node_modules\/framer-motion\//.test(id)) return 'motion'
   if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'react'
   return undefined
@@ -61,9 +57,6 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
-    // three cannot be tree-shaken (shadergradient does `import * as THREE`), so
-    // its chunk is ~610 KB on its own. It loads after first paint.
-    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         manualChunks: vendorChunk,
