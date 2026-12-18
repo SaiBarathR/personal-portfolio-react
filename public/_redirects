@@ -5,4 +5,5 @@
 /assets/*          /404.html   404
 /fonts/*           /404.html   404
 /live/:project/*   /404.html   404
+/backgrounds/*     /404.html   404
 /*                 /index.html 200

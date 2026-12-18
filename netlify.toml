@@ -29,3 +29,9 @@ Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 for = "/assets/*"
 [headers.values]
 Cache-Control = "public, max-age=31536000, immutable"
+
+# Background videos and posters: stable names, same policy as Live media.
+[[headers]]
+for = "/backgrounds/*"
+[headers.values]
+Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

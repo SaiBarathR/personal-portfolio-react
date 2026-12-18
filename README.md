@@ -26,8 +26,13 @@ name or link.
 ## Caching
 
 - `/assets/*` (hashed by Vite) is cached for a year as `immutable`
-  (`netlify.toml`). A missing file under `/assets`, `/fonts` or `/live` gets
-  `public/404.html` with status 404 (`public/_redirects`), never `index.html`.
+  (`netlify.toml`). Live media (`/live/<project>/*`) and background videos
+  (`/backgrounds/*`) keep their names across releases, so they get a day plus a
+  week of stale-while-revalidate. Not `/live/*`: Netlify matches that against
+  the `/live` page itself.
+- A missing file under `/assets`, `/fonts`, `/live/<project>` or `/backgrounds`
+  gets `public/404.html` with status 404 (`public/_redirects`), never
+  `index.html`.
 - The GitHub function's responses are cached on Netlify's durable CDN cache
   with stale-while-revalidate: 10 minutes for the current year, events and
   repos; a day for a past year's contributions. Errors are `no-store`.
