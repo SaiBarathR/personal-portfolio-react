@@ -25,6 +25,7 @@ const Background = lazy(() => loadBackground().then((module) => module ?? new Pr
 
 const FADE_MS = 500
 const READY_FALLBACK_MS = 1000
+const FADE_BACKSTOP_MS = 3000
 
 // Runs fn two animation frames from now. A frame drawn in the first has been
 // presented by the second.
@@ -127,11 +128,14 @@ export default function ShaderBackdrop({ onSettled }) {
         }
     }, [])
 
-    // Finish the fade on transitionend, or after a grace period if it never
-    // fires (hidden tab, transitions disabled).
+    // The fade finishes on transitionend. The transition only starts at the
+    // next style recalc, which a long task (a shader compiling) can hold back,
+    // so the backstop, for when no transition runs at all (transitions
+    // disabled), is generous: by then the background is opaque over the
+    // static layer anyway.
     useEffect(() => {
         if (!visible || faded) return undefined
-        const id = setTimeout(() => setFaded(true), FADE_MS + 500)
+        const id = setTimeout(() => setFaded(true), FADE_BACKSTOP_MS)
         return () => clearTimeout(id)
     }, [visible, faded])
 
