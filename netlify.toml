@@ -13,10 +13,12 @@ framework = "vite"
 command = "npm start -- --no-open"
 targetPort = 5173
 
-# Live page media: names don't change per release, so cache for a day and
-# serve the cached copy while revalidating for a week after that.
+# Live page media (public/live/<project>/...): names don't change per release,
+# so cache for a day and serve the cached copy while revalidating for a week
+# after that. Not "/live/*": Netlify matches that against /live itself, which
+# would cache the page's HTML for a day and pin visitors to an old release.
 [[headers]]
-for = "/live/*"
+for = "/live/:project/*"
 [headers.values]
 Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
