@@ -18,6 +18,7 @@ export default function PortfolioHeader() {
         { path: "/home", name: "Home" },
         { path: "/projects", name: "Projects" },
         { path: "/activity", name: "Activity" },
+        { path: "/live", name: "Live" },
         { path: "/info", name: "Info" },
         // { path: "/contact", name: "Contact" },
     ];
@@ -27,8 +28,10 @@ export default function PortfolioHeader() {
         ? "text-black dark:text-white"
         : "text-[#C8B7B7] dark:text-white mix-blend-difference";
 
+    // The header box is as wide as the name, so its rows would sit over page
+    // content beside the nav; only the links take pointer events.
     return (
-        <header className={"fixed z-10 left-12 top-10 " + textClass}>
+        <header className={"fixed z-10 left-12 top-10 pointer-events-none " + textClass}>
             <h1 className={(needBoldFont ? "font-bold" : "font-normal") + (" text-3xl xl:text-6xl h-[30px] xl:h-[56px]")}>
                 Sai Barath R
             </h1>
@@ -43,7 +46,7 @@ export default function PortfolioHeader() {
                                 ●
                             </div>
                             <Link
-                                className={`_text ${pathname === item.path ? "animate-disappear-smooth" : "animate-appear-smooth"}`}
+                                className={`_text pointer-events-auto ${pathname === item.path ? "animate-disappear-smooth" : "animate-appear-smooth"}`}
                                 to={item.path}
                             >
                                 {item.name}

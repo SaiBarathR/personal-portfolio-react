@@ -3,6 +3,7 @@ import PortfolioContent from "../components/PortfolioContent";
 import Home from "../pages/Home";
 import Projects from "../pages/Projects";
 import Activity from "../pages/Activity";
+import Live from "../pages/Live";
 import Info from "../pages/Info";
 import Contact from "../pages/Contact";
 import UnknownRoute from "../components/UnknownRoute";
@@ -23,6 +24,10 @@ export const portfolioContentRouter = createBrowserRouter([
             {
                 path: "/activity",
                 element: <Activity />,
+            },
+            {
+                path: "/live",
+                element: <Live />,
             },
             {
                 path: "/info",
