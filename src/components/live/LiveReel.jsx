@@ -62,8 +62,10 @@ function FactLines({ project, className = "" }) {
     );
 }
 
-/** The video of the frame in the gate. Mounted only while it may play. */
-function FrameVideo({ item, label, reduced }) {
+/** The video of the frame in the gate. Mounted only while it may play. Its
+ * poster is the size the frame's image already picked from srcset, so the
+ * still isn't fetched twice. */
+function FrameVideo({ item, poster, label, reduced }) {
     const ref = useRef(null);
     useEffect(() => {
         const el = ref.current;
@@ -80,7 +82,7 @@ function FrameVideo({ item, label, reduced }) {
     return (
         <video
             ref={ref}
-            poster={item.poster}
+            poster={poster}
             muted
             loop
             playsInline
@@ -97,6 +99,7 @@ function ReelFrame({ frame, box, captionHeight, active, playing, load, reduced, 
     const { item, project, index } = frame;
     const label = `${project.name}: ${item.caption}`;
     const isVideo = item.type === "video";
+    const still = useRef(null);
     return (
         <figure data-frame={index} className="shrink-0 snap-start flex flex-col justify-end" style={{ width: box.w }}>
             <div
@@ -111,6 +114,7 @@ function ReelFrame({ frame, box, captionHeight, active, playing, load, reduced, 
             >
                 {load && (
                     <img
+                        ref={still}
                         src={isVideo ? item.poster : item.src}
                         srcSet={isVideo ? item.posterSet : item.srcSet}
                         sizes={`${Math.ceil(box.w)}px`}
@@ -121,7 +125,7 @@ function ReelFrame({ frame, box, captionHeight, active, playing, load, reduced, 
                         className="absolute inset-0 h-full w-full object-cover"
                     />
                 )}
-                {isVideo && playing && <FrameVideo item={item} label={label} reduced={reduced} />}
+                {isVideo && playing && <FrameVideo item={item} poster={still.current?.currentSrc || item.poster} label={label} reduced={reduced} />}
             </div>
             <figcaption
                 className={
