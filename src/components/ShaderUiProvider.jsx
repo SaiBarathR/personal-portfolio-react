@@ -1,21 +1,30 @@
 import { ShaderGradientCanvas, ShaderGradient } from 'shadergradient'
-import { useContext, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { colorSets } from '../utils/constants'
-import { ModeContext } from '../context/ModeContext'
 
-export default function ShaderUiProvider() {
-    const { theme, grain } = useContext(ModeContext);
+// The site's background: shadergradient's wave. ShaderBackdrop loads this one
+// module after first paint and renders it inside the bordered box; the contract
+// is described there. To change the background, change what this renders.
+export default function WaveBackground({ theme, grain, onReady }) {
     const colors = useMemo(() => colorSets[theme][grain ? 'grain' : 'noGrain'], [theme, grain]);
 
+    // Passing onCreated replaces shadergradient's own handler (its rest props
+    // are spread after it), which swaps the canvas for an orange "graphics
+    // context has been lost" placeholder. Instead, ask for the context back;
+    // ShaderBackdrop shows its static layer meanwhile, and three.js rebuilds its
+    // GPU state on webglcontextrestored.
+    const handleCreated = useCallback(({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', (event) => event.preventDefault());
+        onReady?.();
+    }, [onReady]);
+
     return (
-        <div className='fixed p-5  w-full h-full'>
-            <ShaderGradientCanvas pointerEvents={'none'}
+        <div className='absolute inset-0'>
+            <ShaderGradientCanvas pointerEvents={'none'} onCreated={handleCreated}
                 style={{
-                    useSlect: 'none',
+                    userSelect: 'none',
                     transform: 'none',
                     pointerEvents: 'none',
-                    border: '1px solid',
-                    borderColor: theme === 'dark' ? 'gray' : '#000000',
                 }}
             >
                 <ShaderGradient

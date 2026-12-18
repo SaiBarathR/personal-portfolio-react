@@ -29,6 +29,22 @@ export const colorSets = {
     }
 };
 
+// What ShaderBackdrop paints while the animated background is not on screen:
+// before it has loaded, without WebGL, or while its context is lost. Sampled
+// from frozen frames of the wave above at 1280x720; it runs dark to light from
+// the top-right corner. Grain mode's halftone can't be drawn in CSS, so those
+// are plain gradients of the same tones. Retune these if the background changes.
+export const staticBackdrops = {
+    dark: {
+        grain: 'linear-gradient(to bottom left, #000000 0%, #030303 45%, #080808 70%, #111111 100%)',
+        noGrain: 'linear-gradient(to bottom left, #000000 0%, #060606 25%, #121212 50%, #181818 75%, #1d1d1d 100%)',
+    },
+    light: {
+        grain: 'linear-gradient(to bottom left, #d3c9c8 0%, #e8e2e1 25%, #f6f4f4 50%, #fefdfd 75%, #ffffff 85%)',
+        noGrain: 'linear-gradient(to bottom left, #878787 0%, #979797 25%, #aaaaaa 50%, #b4b4b4 75%, #bbbbbb 100%)',
+    },
+};
+
 export const reposToDisplay = [
     850305416, // Chakra UI Table Library
     857218219, // React Audio Waveform Library
