@@ -5,7 +5,6 @@ import { ModeContext } from './context/ModeContext';
 import ShaderBackdrop from './components/ShaderBackdrop';
 import Sidebar from './components/Sidebar';
 import WelcomeScreen from './components/WelcomeScreen';
-import './App.css'
 
 function App() {
 
