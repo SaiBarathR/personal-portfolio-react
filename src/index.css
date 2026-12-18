@@ -169,7 +169,7 @@ code {
 }
 
 .activity-cell {
-    animation: activity-cell-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: activity-cell-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     transition: transform 0.25s ease, filter 0.25s ease;
 }
 
