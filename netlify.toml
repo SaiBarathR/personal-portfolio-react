@@ -13,9 +13,19 @@ framework = "vite"
 command = "npm start -- --no-open"
 targetPort = 5173
 
-# Live page media: names don't change per release, so cache for a day and
-# serve the cached copy while revalidating for a week after that.
+# Live page media (public/live/<project>/...): names don't change per release,
+# so cache for a day and serve the cached copy while revalidating for a week
+# after that. Not "/live/*": Netlify matches that against /live itself, which
+# would cache the page's HTML for a day and pin visitors to an old release.
 [[headers]]
-for = "/live/*"
+for = "/live/:project/*"
 [headers.values]
 Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Vite puts a content hash in every file name under /assets, so a name never
+# gets new content: cache for a year and never revalidate. public/_redirects
+# answers missing names with a real 404 instead of index.html.
+[[headers]]
+for = "/assets/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
