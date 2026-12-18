@@ -35,8 +35,41 @@ const netlifyFunctionsDev = () => ({
   },
 })
 
+// One year, immutable, for each file this build puts under /assets, listed by
+// name in build/_headers. A "/assets/*" rule in netlify.toml would also cover
+// the 404 for a name that doesn't exist, and a browser would keep that 404 for
+// a year: after a rollback, the file it stands for can be back.
+const immutableAssetHeaders = () => ({
+  name: 'immutable-asset-headers',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const rules = Object.keys(bundle)
+      .filter((file) => file.startsWith('assets/'))
+      .sort()
+      .map((file) => `/${file}\n  Cache-Control: public, max-age=31536000, immutable`)
+    this.emitFile({
+      type: 'asset',
+      fileName: '_headers',
+      source: `# Written by vite.config.js (immutableAssetHeaders); do not edit.\n${rules.join('\n')}\n`,
+    })
+  },
+})
+
+// Long-lived vendor chunks. They only change when a dependency does, so a
+// returning visitor re-downloads just the app code. `react` is the only one
+// loaded before first paint; `motion` is Activity's.
+const vendorChunk = (id) => {
+  // Rollup's shared helpers must sit in the always-loaded chunk, or `react`
+  // ends up importing whichever lazy chunk they landed in.
+  if (/commonjsHelpers|vite\/preload-helper|vite\/modulepreload-polyfill/.test(id)) return 'react'
+  if (!id.includes('/node_modules/')) return undefined
+  if (/\/node_modules\/framer-motion\//.test(id)) return 'motion'
+  if (/\/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'react'
+  return undefined
+}
+
 export default defineConfig({
-  plugins: [react(), netlifyFunctionsDev()],
+  plugins: [react(), netlifyFunctionsDev(), immutableAssetHeaders()],
   server: {
     host: true,
     strictPort: 3000,
@@ -44,9 +77,16 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
+    rollupOptions: {
+      output: {
+        manualChunks: vendorChunk,
+      },
+    },
   },
   define: {
     global: 'window'
   },
-  base: './',
+  // Absolute asset URLs: with './' a nested path such as /a/b would request
+  // /a/assets/... and get index.html back. The site is served from the root.
+  base: '/',
 })

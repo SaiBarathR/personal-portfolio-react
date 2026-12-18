@@ -111,7 +111,7 @@ export default function Activity() {
                             <p className="text-[11px] uppercase tracking-[0.22em] opacity-50 mb-5">
                                 Year as signal
                             </p>
-                            <ContributionGraph calendar={calendar} loading={loading} />
+                            <ContributionGraph calendar={calendar} loading={loading} year={year} />
                             <div className="mt-10 md:mt-12">
                                 <ActivityPulse
                                     insights={insights}

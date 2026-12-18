@@ -28,15 +28,25 @@ const isCanonical = (params) => {
     );
 };
 
-const json = (body, status = 200) =>
+// `durable` shares one cached copy across every Netlify edge node, and
+// stale-while-revalidate answers from it at once while refreshing in the
+// background, so almost no visitor waits on GitHub.
+const CDN_CACHE = {
+    // Current year, events and repos: may change at any time.
+    fresh: "public, durable, max-age=600, stale-while-revalidate=86400",
+    // A past year's contributions no longer change.
+    settled: "public, durable, max-age=86400, stale-while-revalidate=604800",
+};
+
+const json = (body, status = 200, cdnCache = CDN_CACHE.fresh) =>
     new Response(JSON.stringify(body), {
         status,
         headers: {
             "Content-Type": "application/json",
             ...(status === 200
                 ? {
-                      "Cache-Control": "public, max-age=60",
-                      "Netlify-CDN-Cache-Control": "public, max-age=600",
+                      "Cache-Control": "public, max-age=60, stale-while-revalidate=600",
+                      "Netlify-CDN-Cache-Control": cdnCache,
                   }
                 : { "Cache-Control": "no-store" }),
         },
@@ -225,7 +235,11 @@ export default async (request) => {
                 if (year < FIRST_YEAR || year > currentYear + 1) {
                     return json({ message: "Invalid year" }, 400);
                 }
-                return json(await getContributions(year, params.has("previousYear")));
+                return json(
+                    await getContributions(year, params.has("previousYear")),
+                    200,
+                    year < currentYear ? CDN_CACHE.settled : CDN_CACHE.fresh
+                );
             }
             case "events":
                 return json(

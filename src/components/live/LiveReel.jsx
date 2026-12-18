@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Label, LinkList, SectionTitle, Title } from "./primitives";
 import { pad, useMediaQuery } from "./liveUtils";
 import ReelTimeline from "./reel/ReelTimeline";
@@ -241,7 +240,7 @@ export default function LiveReel({ projects }) {
     const short = useMediaQuery(SHORT_QUERY) && wide;
     const xl = useMediaQuery("(min-width: 1280px)");
     const sm = useMediaQuery("(min-width: 640px)");
-    const reduced = useReducedMotion();
+    const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
 
     const reel = useMemo(() => buildReel(projects), [projects]);
     const total = reel.scenes.length;

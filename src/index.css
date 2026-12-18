@@ -12,7 +12,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal';
-    src: url('/fonts/NeueMontreal/PPNeueMontreal-Thin.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontreal-Thin.woff2') format('woff2');
+    font-display: block;
     font-weight: 200;
     /* Thin */
     font-style: normal;
@@ -20,7 +21,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal';
-    src: url('/fonts/NeueMontreal/PPNeueMontreal-Book.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontreal-Book.woff2') format('woff2');
+    font-display: block;
     font-weight: 400;
     /* Book */
     font-style: normal;
@@ -28,7 +30,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal';
-    src: url('/fonts/NeueMontreal/PPNeueMontreal-Medium.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontreal-Medium.woff2') format('woff2');
+    font-display: block;
     font-weight: 530;
     /* Medium */
     font-style: normal;
@@ -36,7 +39,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal';
-    src: url('/fonts/NeueMontreal/PPNeueMontreal-Bold.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontreal-Bold.woff2') format('woff2');
+    font-display: block;
     font-weight: 800;
     /* Bold */
     font-style: normal;
@@ -46,7 +50,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal Mono';
-    src: url('/fonts/NeueMontrealMono/PPNeueMontrealMono-Thin.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontrealMono-Thin.woff2') format('woff2');
+    font-display: block;
     font-weight: 200;
     /* Thin */
     font-style: normal;
@@ -54,15 +59,17 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal Mono';
-    src: url('/fonts/NeueMontrealMono/PPNeueMontrealMono-Regular.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontrealMono-Book.woff2') format('woff2');
+    font-display: block;
     font-weight: 400;
-    /* Regular */
+    /* Book */
     font-style: normal;
 }
 
 @font-face {
     font-family: 'Neue Montreal Mono';
-    src: url('/fonts/NeueMontrealMono/PPNeueMontrealMono-Medium.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontrealMono-Medium.woff2') format('woff2');
+    font-display: block;
     font-weight: 530;
     /* Medium */
     font-style: normal;
@@ -70,7 +77,8 @@ body {
 
 @font-face {
     font-family: 'Neue Montreal Mono';
-    src: url('/fonts/NeueMontrealMono/PPNeueMontrealMono-Bold.otf') format('opentype');
+    src: url('./assets/fonts/PPNeueMontrealMono-Bold.woff2') format('woff2');
+    font-display: block;
     font-weight: 800;
     /* Bold */
     font-style: normal;
@@ -169,7 +177,7 @@ code {
 }
 
 .activity-cell {
-    animation: activity-cell-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: activity-cell-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
     transition: transform 0.25s ease, filter 0.25s ease;
 }
 

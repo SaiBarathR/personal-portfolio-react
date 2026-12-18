@@ -1,1 +1,9 @@
-/* /index.html 200
+# Files that exist are served first; these rules only see missing ones.
+# A missing asset must be a 404, never index.html with status 200: under the
+# one-year /assets/* cache header the browser would keep that HTML as the file.
+# Live media sits one folder down; "/live/*" would also catch the /live page.
+/assets/*          /404.html   404
+/fonts/*           /404.html   404
+/live/:project/*   /404.html   404
+/backgrounds/*     /404.html   404
+/*                 /index.html 200
