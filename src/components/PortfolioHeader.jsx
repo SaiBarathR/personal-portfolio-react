@@ -1,18 +1,11 @@
-import { useContext, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useContext } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ModeContext } from '../context/ModeContext';
 
-export default function PortfolioHeader() {
+export default function PortfolioHeader({ onNavIntent }) {
     const { theme, grain } = useContext(ModeContext);
     const { pathname } = useLocation();
-    const navigate = useNavigate();
     const needBoldFont = theme === 'light' ? window.innerWidth < 768 : false
-
-    useEffect(() => {
-        if (pathname === "/") {
-            navigate("/home");
-        }
-    }, [navigate, pathname]);
 
     const navItems = [
         { path: "/home", name: "Home" },
@@ -48,6 +41,9 @@ export default function PortfolioHeader() {
                             <Link
                                 className={`_text pointer-events-auto ${pathname === item.path ? "animate-disappear-smooth" : "animate-appear-smooth"}`}
                                 to={item.path}
+                                onPointerEnter={() => onNavIntent?.(item.path)}
+                                onFocus={() => onNavIntent?.(item.path)}
+                                onTouchStart={() => onNavIntent?.(item.path)}
                             >
                                 {item.name}
                             </Link>

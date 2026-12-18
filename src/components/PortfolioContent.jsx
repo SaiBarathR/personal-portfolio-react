@@ -1,9 +1,9 @@
-import { useContext } from "react";
+import { Suspense, useContext } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { ModeContext } from "../context/ModeContext";
 import PortfolioHeader from "./PortfolioHeader";
 
-export default function PortfolioContent() {
+export default function PortfolioContent({ onNavIntent }) {
     const { grain } = useContext(ModeContext);
     const { pathname } = useLocation();
     // Screenshots must keep their real colors, so the Live page never blends.
@@ -17,7 +17,7 @@ export default function PortfolioContent() {
 
     return (
         <>
-            <PortfolioHeader />
+            <PortfolioHeader onNavIntent={onNavIntent} />
             <main
                 className={
                     "fixed block z-[2] left-0 top-0 w-full h-full overflow-hidden" +
@@ -25,7 +25,12 @@ export default function PortfolioContent() {
                 }
             >
                 <div className={"relative min-h-full transform-[translate3d(0px,0px,0px)] " + textClass}>
-                    <Outlet />
+                    {/* Pages are lazy. On a deep link the shell paints first and the
+                        page follows; on navigation the router's transition keeps
+                        the current page up until the next one is ready. */}
+                    <Suspense fallback={null}>
+                        <Outlet />
+                    </Suspense>
                 </div>
             </main>
         </>

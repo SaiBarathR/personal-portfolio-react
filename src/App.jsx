@@ -24,7 +24,7 @@ function App() {
       {showWelcome && <WelcomeScreen />}
       <div className={`bg-[#e6e6e6] fixed text-black dark:bg-black dark:text-white h-screen w-full text-default ${monospace ? 'font-NeueMontrealMono' : 'font-NeueMontreal'}`}>
         <ShaderUiProvider />
-        <RouterProvider router={portfolioContentRouter} />
+        <RouterProvider router={portfolioContentRouter} future={{ v7_startTransition: true }} />
         <Sidebar />
       </div>
     </div >
