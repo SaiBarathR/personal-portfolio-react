@@ -1,7 +1,4 @@
 import { ShaderGradientCanvas, ShaderGradient } from 'shadergradient'
-import * as reactSpring from '@react-spring/three'
-import * as drei from '@react-three/drei'
-import * as fiber from '@react-three/fiber'
 import { useContext, useMemo } from 'react'
 import { colorSets } from '../utils/constants'
 import { ModeContext } from '../context/ModeContext'
@@ -12,7 +9,7 @@ export default function ShaderUiProvider() {
 
     return (
         <div className='fixed p-5  w-full h-full'>
-            <ShaderGradientCanvas importedfiber={{ ...fiber, ...drei, ...reactSpring }} pointerEvents={'none'}
+            <ShaderGradientCanvas pointerEvents={'none'}
                 style={{
                     useSlect: 'none',
                     transform: 'none',
