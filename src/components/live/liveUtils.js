@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import { ModeContext } from "../../context/ModeContext";
 
+export { EASE } from "../activity/ease";
+
 export const pad = (n) => String(n).padStart(2, "0");
 
 /** Mirrors the bold-on-small-light-screens rule the other pages use. */
